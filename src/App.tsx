@@ -4,6 +4,7 @@ import { PlanetPanel } from './components/PlanetPanel';
 import { TourGuide } from './components/TourGuide';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { PlanetSelector } from './components/PlanetSelector';
+import { ChatBot } from './components/ChatBot';
 import { useSolarSystem } from './hooks/useSolarSystem';
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
       <ThemeSwitcher activeId={themeId} onChange={changeTheme} />
       <PlanetSelector selected={selected} onSelect={selectPlanet} />
       <TourGuide message={guideMessage} onNext={nextPlanet} />
+      <ChatBot selected={selected} />
       <Controls
         playing={playing}
         speed={speed}
