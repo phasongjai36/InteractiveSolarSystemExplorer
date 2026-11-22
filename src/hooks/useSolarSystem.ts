@@ -26,6 +26,7 @@ export function useSolarSystem() {
     sceneRef.current?.reset();
     setSelected(null);
   }, []);
+  const selectPlanet = useCallback((name: string) => sceneRef.current?.focusByName(name), []);
   const nextPlanet = useCallback(() => {
     const current = PLANETS.findIndex((p) => p.name === selected?.name);
     sceneRef.current?.focusByName(PLANETS[(current + 1) % PLANETS.length].name);
@@ -39,5 +40,5 @@ export function useSolarSystem() {
     }
   }, []);
 
-  return { containerRef, selected, themeId, setPlaying, setSpeed, reset, nextPlanet, changeTheme };
+  return { containerRef, selected, themeId, setPlaying, setSpeed, reset, selectPlanet, nextPlanet, changeTheme };
 }

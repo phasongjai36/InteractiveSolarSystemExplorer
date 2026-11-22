@@ -37,6 +37,7 @@ export class SolarSystemScene {
   private pointer = new THREE.Vector2();
   private corona: THREE.Mesh | null = null;
   private sun: THREE.Mesh | null = null;
+  private shootingStars: THREE.Line[] = [];
 
   private playing = true;
   private speed = 1;
@@ -83,6 +84,7 @@ export class SolarSystemScene {
     this.buildSun(THEMES[0]);
     this.buildPlanets();
     this.buildAsteroidBelt();
+    this.buildShootingStars();
 
     this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
     window.addEventListener('resize', this.handleResize);
@@ -222,6 +224,45 @@ export class SolarSystemScene {
     ));
   }
 
+  /** ดาวตก (shooting stars) — เส้นแสงพาดผ่านฉากแล้วหายไป ซ้ำ循環 */
+  private buildShootingStars() {
+    for (let i = 0; i < 5; i++) {
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, -3 - Math.random() * 4),
+      ]);
+      const line = new THREE.Line(
+        geometry,
+        new THREE.LineBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0 }),
+      );
+      line.userData = {
+        delay: Math.random() * 8,
+        duration: 1.2 + Math.random(),
+        radius: 45 + Math.random() * 60,
+        angle: Math.random() * Math.PI * 2,
+        height: 10 + Math.random() * 40,
+      };
+      this.scene.add(line);
+      this.shootingStars.push(line);
+    }
+  }
+
+  private updateShootingStars(time: number) {
+    for (const star of this.shootingStars) {
+      const d = star.userData;
+      const cycle = (time + d.delay) % (d.duration + 6);
+      if (cycle > d.duration) {
+        (star.material as THREE.LineBasicMaterial).opacity = 0;
+        continue;
+      }
+      const t = cycle / d.duration;
+      (star.material as THREE.LineBasicMaterial).opacity = Math.sin(t * Math.PI) * 0.9;
+      const a = d.angle + t * 0.5;
+      star.position.set(Math.cos(a) * d.radius, d.height - t * 18, Math.sin(a) * d.radius);
+      star.rotation.set(0.3, -a, 0.5);
+    }
+  }
+
   /** คลิกดาวเพื่อบินเข้าใกล้ / คลิกที่ว่างเพื่อกลับ */
   private handlePointerDown = (event: PointerEvent) => {
     const { clientX: downX, clientY: downY } = event;
@@ -311,6 +352,7 @@ export class SolarSystemScene {
       if (this.corona) {
         (this.corona.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(this.clock.elapsedTime * 2) * 0.04;
       }
+      this.updateShootingStars(this.clock.elapsedTime);
     }
 
     if (this.cameraAnim) {

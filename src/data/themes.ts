@@ -18,9 +18,10 @@ export interface SpaceTheme {
 
 export const THEMES: SpaceTheme[] = [
   {
-    id: 'cosmic', name: 'Cosmic Blue', emoji: '🌌',
-    background: ['#000005', '#01020a', '#000208', '#000000'],
-    starHue: 200, sun: 0xffd866, corona: 0xff9a2e, accent: '#8fb0ff',
+    // โทนหลักตามภาพที่ชอบ: ม่วง-น้ำเงินเข้ม + อาทิตย์ส้มทอง + แสง corona ส้ม
+    id: 'cosmic', name: 'Cosmic Dream', emoji: '🌌',
+    background: ['#0a0524', '#120a38', '#0a1030', '#02030f'],
+    starHue: 230, sun: 0xffb84d, corona: 0xff6a00, accent: '#9db8ff',
   },
   {
     id: 'midnight', name: 'Midnight Fire', emoji: '🔥',
