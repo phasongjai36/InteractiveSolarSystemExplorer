@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { PLANETS, TEXTURE_BASE_URL, type Planet } from '../data/planets';
+import { THEMES, type SpaceTheme } from '../data/themes';
 
 interface OrbitingPlanet {
   data: Planet;
@@ -35,6 +36,7 @@ export class SolarSystemScene {
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
   private corona: THREE.Mesh | null = null;
+  private sun: THREE.Mesh | null = null;
 
   private playing = true;
   private speed = 1;
@@ -77,8 +79,8 @@ export class SolarSystemScene {
     // Bloom เบา ๆ เฉพาะดวงอาทิตย์ — ไม่ให้ดาวสว่างจนขาวตอนซูมใกล้
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), 0.32, 0.35, 0.72));
 
-    this.buildSpace();
-    this.buildSun();
+    this.buildSpace(THEMES[0]);
+    this.buildSun(THEMES[0]);
     this.buildPlanets();
     this.buildAsteroidBelt();
 
@@ -89,16 +91,16 @@ export class SolarSystemScene {
   }
 
   /** พื้นหลังอวกาศสีเข้ม + ประกายดาว (canvas texture แบบฟรี ไม่ต้องโหลดรูป) */
-  private buildSpace() {
+  private buildSpace(theme: SpaceTheme) {
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
     canvas.height = 512;
     const ctx = canvas.getContext('2d')!;
     const grad = ctx.createLinearGradient(0, 0, 1024, 512);
-    grad.addColorStop(0, '#000005');
-    grad.addColorStop(0.4, '#01020a');
-    grad.addColorStop(0.7, '#000208');
-    grad.addColorStop(1, '#000000');
+    grad.addColorStop(0, theme.background[0]);
+    grad.addColorStop(0.4, theme.background[1]);
+    grad.addColorStop(0.7, theme.background[2]);
+    grad.addColorStop(1, theme.background[3]);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 512);
 
@@ -107,7 +109,7 @@ export class SolarSystemScene {
       const y = Math.random() * 512;
       const r = Math.random() * 70;
       const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
-      const hue = 200 + Math.random() * 70;
+      const hue = theme.starHue + Math.random() * 40;
       glow.addColorStop(0, `hsla(${hue}, 80%, 55%, ${0.015 + Math.random() * 0.025})`);
       glow.addColorStop(1, 'transparent');
       ctx.fillStyle = glow;
@@ -119,24 +121,36 @@ export class SolarSystemScene {
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.mapping = THREE.EquirectangularReflectionMapping;
+    const old = this.scene.background as THREE.Texture | null;
     this.scene.background = texture;
+    old?.dispose();
 
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.22));
-    this.scene.add(new THREE.PointLight(0xfff0d0, 1200, 0, 1.5));
+    // แสงคงที่ — ไม่เพิ่มซ้ำตอนเปลี่ยน theme
+    if (!this.scene.children.some((c) => c instanceof THREE.AmbientLight)) {
+      this.scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+      this.scene.add(new THREE.PointLight(0xfff0d0, 1200, 0, 1.5));
+    }
   }
 
-  private buildSun() {
-    const sun = new THREE.Mesh(
+  private buildSun(theme: SpaceTheme) {
+    this.sun = new THREE.Mesh(
       new THREE.SphereGeometry(2.4, 64, 64),
-      new THREE.MeshBasicMaterial({ color: 0xffd866 }),
+      new THREE.MeshBasicMaterial({ color: theme.sun }),
     );
-    this.scene.add(sun);
+    this.scene.add(this.sun);
 
     this.corona = new THREE.Mesh(
       new THREE.SphereGeometry(3.1, 48, 48),
-      new THREE.MeshBasicMaterial({ color: 0xff9a2e, transparent: true, opacity: 0.22, side: THREE.BackSide }),
+      new THREE.MeshBasicMaterial({ color: theme.corona, transparent: true, opacity: 0.22, side: THREE.BackSide }),
     );
     this.scene.add(this.corona);
+  }
+
+  /** เปลี่ยนโทนสีทั้งฉากแบบ real-time */
+  setTheme(theme: SpaceTheme) {
+    this.buildSpace(theme);
+    if (this.sun) (this.sun.material as THREE.MeshBasicMaterial).color.setHex(theme.sun);
+    if (this.corona) (this.corona.material as THREE.MeshBasicMaterial).color.setHex(theme.corona);
   }
 
   private buildPlanets() {

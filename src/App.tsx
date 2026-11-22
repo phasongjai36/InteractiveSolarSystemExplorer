@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Controls } from './components/Controls';
 import { PlanetPanel } from './components/PlanetPanel';
 import { TourGuide } from './components/TourGuide';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { useSolarSystem } from './hooks/useSolarSystem';
 
 export default function App() {
-  const { containerRef, selected, setPlaying, setSpeed, reset, nextPlanet } = useSolarSystem();
+  const { containerRef, selected, themeId, setPlaying, setSpeed, reset, nextPlanet, changeTheme } = useSolarSystem();
   const [playing, setPlayingState] = useState(true);
   const [speed, setSpeedState] = useState(1);
 
@@ -40,6 +41,7 @@ export default function App() {
       </header>
 
       <PlanetPanel planet={selected} />
+      <ThemeSwitcher activeId={themeId} onChange={changeTheme} />
       <TourGuide message={guideMessage} onNext={nextPlanet} />
       <Controls
         playing={playing}

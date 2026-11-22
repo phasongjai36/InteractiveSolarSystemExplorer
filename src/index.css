@@ -106,10 +106,37 @@ html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 }
 .guide__actions button:hover { background: rgba(90, 120, 230, 0.48); }
 
+/* ตัวเปลี่ยนโทนสี */
+.theme-switcher {
+  position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 11;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(10, 14, 34, 0.72); border: 1px solid rgba(130, 160, 255, 0.25);
+  border-radius: 999px; padding: 6px 12px; backdrop-filter: blur(14px);
+}
+.theme-switcher__label { font-size: 11px; color: #9db8ff; white-space: nowrap; }
+.theme-switcher__buttons { display: flex; gap: 4px; }
+.theme-switcher__btn {
+  display: flex; align-items: center; gap: 4px;
+  background: transparent; color: #8b97b8; border: 1px solid transparent;
+  border-radius: 999px; padding: 4px 9px; cursor: pointer; font-size: 12px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.theme-switcher__btn:hover { background: rgba(130, 160, 255, 0.12); color: #fff; }
+.theme-switcher__btn.is-active {
+  background: rgba(130, 160, 255, 0.22); color: #fff;
+  border-color: rgba(130, 160, 255, 0.45);
+}
+.theme-switcher__name { font-size: 10px; }
+
 .tip { position: fixed; left: 20px; bottom: 22px; z-index: 10; font-size: 11px; color: #6f7b9e; margin: 0; }
+
+@media (max-width: 900px) {
+  .theme-switcher { top: auto; bottom: 88px; left: 50%; max-width: calc(100% - 24px); overflow-x: auto; }
+  .theme-switcher__name { display: none; }
+}
 
 @media (max-width: 640px) {
   .panel { width: calc(100% - 40px); top: auto; bottom: 150px; max-height: 45vh; overflow-y: auto; }
-  .guide { max-width: calc(100% - 40px); bottom: 90px; }
+  .guide { max-width: calc(100% - 40px); bottom: 140px; }
   .tip { display: none; }
 }

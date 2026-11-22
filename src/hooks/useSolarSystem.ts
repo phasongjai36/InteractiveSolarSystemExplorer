@@ -2,11 +2,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SolarSystemScene } from '../scene/SolarSystemScene';
 import { PLANETS, type Planet } from '../data/planets';
+import { THEMES } from '../data/themes';
 
 export function useSolarSystem() {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SolarSystemScene | null>(null);
   const [selected, setSelected] = useState<Planet | null>(null);
+  const [themeId, setThemeId] = useState(THEMES[0].id);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -29,5 +31,13 @@ export function useSolarSystem() {
     sceneRef.current?.focusByName(PLANETS[(current + 1) % PLANETS.length].name);
   }, [selected]);
 
-  return { containerRef, selected, setPlaying, setSpeed, reset, nextPlanet };
+  const changeTheme = useCallback((id: string) => {
+    const theme = THEMES.find((t) => t.id === id);
+    if (theme) {
+      sceneRef.current?.setTheme(theme);
+      setThemeId(id);
+    }
+  }, []);
+
+  return { containerRef, selected, themeId, setPlaying, setSpeed, reset, nextPlanet, changeTheme };
 }
