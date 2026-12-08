@@ -1,5 +1,4 @@
 /** โทนสีต่าง ๆ ของฉาก — ให้ผู้ใช้กดเทียบได้แบบ real-time */
-
 export interface SpaceTheme {
   id: string;
   name: string;
@@ -45,7 +44,7 @@ export const THEMES: SpaceTheme[] = [
   },
   {
     id: 'matrix', name: 'Deep Green', emoji: '🌿',
-    background: ['#000500', '#001208', '#000a04', '#000000'],
-    starHue: 145, sun: 0xb8ffb0, corona: 0x52d273, accent: '#7dffb0',
+    background: ['#0a0524', '#120a38', '#0a1030', '#02030f'],
+    starHue: 230, sun: 0xffb84d, corona: 0xff6a00, accent: '#9db8ff',
   },
 ];
